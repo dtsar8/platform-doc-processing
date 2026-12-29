@@ -1,0 +1,33 @@
+stages:
+  - test
+  - smoke
+  - terraform
+
+python-tests:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - apt-get update -qq && apt-get install -y -qq make >/dev/null
+    - make test
+
+compose-smoke:
+  stage: smoke
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - apk add --no-cache curl make
+    - make smoke
+  after_script:
+    - make down
+
+terraform-validate:
+  stage: terraform
+  image: alpine:3.20
+  script:
+    - apk add --no-cache curl unzip
+    - arch=$(uname -m); case "$arch" in aarch64) tfarch=arm64;; x86_64) tfarch=amd64;; esac
+    - curl -fsSL -o /tmp/tf.zip "https://releases.hashicorp.com/terraform/1.9.8/terraform_1.9.8_linux_${tfarch}.zip"
+    - unzip -q /tmp/tf.zip -d /usr/local/bin
+    # dummy for validate only, not a real credential
+    - TF_VAR_postgresql_admin_password='ci-dummy-validate-only' make terraform-validate

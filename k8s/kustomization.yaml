@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: doc-processing
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - postgres.yaml
+  - api.yaml
+  - worker.yaml
+images:
+  - name: doc-processing-api
+    newName: doc-processing-api
+    newTag: latest
+  - name: doc-processing-worker
+    newName: doc-processing-worker
+    newTag: latest

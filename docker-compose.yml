@@ -1,0 +1,37 @@
+# docs-dev-only credentials: local demo only, override via POSTGRES_PASSWORD env in any shared environment.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: docs
+      POSTGRES_USER: docs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docs-dev-only}
+    ports:
+      - "55433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docs -d docs"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://docs:${POSTGRES_PASSWORD:-docs-dev-only}@postgres:5432/docs"
+    ports:
+      - "18080:8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://docs:${POSTGRES_PASSWORD:-docs-dev-only}@postgres:5432/docs"

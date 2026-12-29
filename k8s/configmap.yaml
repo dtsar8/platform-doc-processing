@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: doc-processing-config
+  namespace: doc-processing
+data:
+  APP_ENV: "dev"

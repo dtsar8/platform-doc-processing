@@ -1,17 +1,36 @@
 # platform-doc-processing
 
-Status: geplant (Skelett, erster Commit).
+Plattform für die Verarbeitung eingehender Dokumente: Ingest-API nimmt Dokumente entgegen,
+ein Worker normalisiert sie (Whitespace, Slug, Wortzahl) und speichert das Ergebnis in Postgres.
+Lokal per Docker Compose demonstriert; Kubernetes-Manifeste liegen bei, Terraform-Azure-Modul
+validiert per `validate` (kein behauptetes Prod-Deployment).
 
-Ökosystem für Dokumentenverarbeitung: Ingest-API -> Warteschlange -> Python-Normalisierungs-Worker -> Postgres.
+## Schnellstart (lokal)
 
-Lokale Demo auf kind/k3d mit Helm-Charts; Terraform Azure-Modul wird in CI mit validate/plan geprüft. Keine Prod-Bereitstellung in Azure wird behauptet.
+```bash
+make smoke   # baut api+worker+postgres, sendet ein Testdokument, prüft die Normalisierung
+make down
+```
 
-Nacheiskriterien für v1: lokale kind-Demo (Upload -> normalisierter Datensatz), Contract-Tests in CI, Helm-Lint/Template, terraform fmt/validate.
+Oder manuell: `curl -fs localhost:18080/health`, dann `curl -fs -X POST http://127.0.0.1:18080/documents -H 'Content-Type: application/json' -d '{"title":"Invoice 2026-001","content":"Hello World"}'`,
+danach `GET /documents/1` zeigt `status: done` mit `slug` und `word_count`.
 
-Das Demo beginnt mit simulierten Knoten in Docker; echte Raspberry-Pi-Knoten folgen später.
+## Umgesetzt (verifiziert 2026-12-29)
+
+- FastAPI-Ingest (`POST /documents`, `GET /documents/{id}`, `/health`), Worker mit `SKIP LOCKED`-Polling.
+- Compose-Demo Ende-zu-Ende lokal geprüft (pending -> done).
+- Terraform Azure (ACR, Storage, PostgreSQL Flexible) — `fmt` + `init -backend=false` + `validate` grün; kein Apply behauptet.
+- k8s-Manifeste (`k8s/`, Kustomize) syntaktisch geparst; ein kind-Apply ist der nächste Schritt.
+
+## Geplant
+
+- kind-Demo: Images bauen, `kubectl apply -k k8s/`, Port-Forward-Smoke.
+- Azure-Apply nur im Free-Kredit-Fenster (30 Tage/$200) mit anschließendem Destroy.
 
 ---
 
 ## English (additional)
 
-Status: planned (skeleton, first commit). See the German section above for scope and evidence criteria; the English summary follows the same structure (scope, CI stages, evidence criteria before any v1 claim).
+Document-processing platform: ingest API -> queue (Postgres table) -> Python normalization workers -> Postgres.
+Local Docker Compose demo verified end-to-end; Terraform Azure module validated (fmt/init/validate);
+Kubernetes manifests included (kind apply is the next step). No production Azure deployment is claimed.

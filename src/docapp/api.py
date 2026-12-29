@@ -2,11 +2,11 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from .db import get_conn, init_db
+from .db import get_conn, init_db, wait_for_db
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    conn = get_conn()
+    conn = wait_for_db()
     try:
         init_db(conn)
     finally:

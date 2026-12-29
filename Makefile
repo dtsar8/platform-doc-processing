@@ -1,4 +1,4 @@
-.PHONY: test smoke terraform-validate down
+.PHONY: test smoke terraform-validate down kind-demo kind-down
 
 test:
 	pip install -e ".[dev]"
@@ -20,3 +20,9 @@ terraform-validate:
 
 down:
 	docker compose down -v
+
+kind-demo:
+	bash scripts/kind-demo.sh
+
+kind-down:
+	kind delete cluster --name doc-processing

@@ -1,5 +1,5 @@
 import time
-from .db import get_conn, init_db
+from .db import get_conn, init_db, wait_for_db
 from .normalize import normalize_document
 
 def process_once(conn) -> bool:
@@ -22,7 +22,7 @@ def process_once(conn) -> bool:
     return True
 
 def main():
-    conn = get_conn()
+    conn = wait_for_db()
     init_db(conn)
     print("worker started", flush=True)
     while True:

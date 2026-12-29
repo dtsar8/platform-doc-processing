@@ -19,7 +19,8 @@ danach `GET /documents/1` zeigt `status: done` mit `slug` und `word_count`.
 
 - FastAPI-Ingest (`POST /documents`, `GET /documents/{id}`, `/health`), Worker mit `SKIP LOCKED`-Polling.
 - Compose-Demo Ende-zu-Ende lokal geprüft (pending -> done).
-- Terraform Azure (ACR, Storage, PostgreSQL Flexible) — `fmt` + `init -backend=false` + `validate` grün; kein Apply behauptet.
+- Terraform Azure (ACR, Storage, PostgreSQL Flexible) — `fmt` + `init -backend=false` + `validate` grün (lokal und in CI); kein Apply behauptet.
+- CI grün (2026-12-29): GitHub Actions Runs 52562845433/52564003833 und lokales GitLab Pipeline 15 auf Jetson (python-tests, compose-smoke, terraform-validate).
 - k8s-Manifeste (`k8s/`, Kustomize) syntaktisch geparst; ein kind-Apply ist der nächste Schritt.
 
 ## Geplant
